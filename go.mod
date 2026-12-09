@@ -28,7 +28,7 @@ require (
 	github.com/gobwas/pool v0.2.1 // indirect
 	github.com/goccy/go-json v0.10.2 // indirect
 	github.com/google/uuid v1.3.0 // indirect
-	github.com/joshjowen/vdk v0.0.0-20240719045744-0c2254fa8571 // indirect
+	github.com/joshjowen/vdk v0.0.0-20261209060224-d55faecc6efa // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/klauspost/cpuid/v2 v2.2.7 // indirect
 	github.com/leodido/go-urn v1.4.0 // indirect
