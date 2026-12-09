@@ -100,6 +100,7 @@ url             - channel rtsp url
 on_demand       - stream mode static (run any time) or ondemand (run only has viewers)
 debug           - enable debug output (RTSP client)
 audio           - enable audio
+transport       - RTSP transport: tcp (default), udp, or auto (try UDP, fall back to TCP). UDP is not used for rtsps:// urls
 status          - default stream status
 ```
 

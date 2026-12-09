@@ -96,6 +96,7 @@ type ChannelST struct {
 	Status             int    `json:"status,omitempty" groups:"api"`
 	InsecureSkipVerify bool   `json:"insecure_skip_verify,omitempty" groups:"api,config"`
 	Audio              bool   `json:"audio,omitempty" groups:"api,config"`
+	Transport          string `json:"transport,omitempty" groups:"api,config"` // "tcp" (default), "udp" or "auto"
 	runLock            bool
 	codecs             []av.CodecData
 	sdp                []byte
