@@ -81,6 +81,8 @@ github.com/joshjowen/vdk v0.0.0-20240719045744-0c2254fa8571 h1:iI7MR7qs9oubyD06b
 github.com/joshjowen/vdk v0.0.0-20240719045744-0c2254fa8571/go.mod h1:h2vOB8xTUkqLY1fFocQZUCiTKAYOI/XK+GpqxCBL5XI=
 github.com/joshjowen/vdk v0.0.0-20261209060224-d55faecc6efa h1:SlLAcIr/7FwYPMDoBbAFEkLSYeK8QnsT85jsDXQCvNg=
 github.com/joshjowen/vdk v0.0.0-20261209060224-d55faecc6efa/go.mod h1:h2vOB8xTUkqLY1fFocQZUCiTKAYOI/XK+GpqxCBL5XI=
+github.com/joshjowen/vdk v0.0.0-20261209063251-c47bd87c1dff h1:Ajzs6RkNcD5ubBxR/oXVobj75rDuCmlCsBm+4Dencog=
+github.com/joshjowen/vdk v0.0.0-20261209063251-c47bd87c1dff/go.mod h1:h2vOB8xTUkqLY1fFocQZUCiTKAYOI/XK+GpqxCBL5XI=
 github.com/joshjowen/vdk v0.0.27 h1:j/SHaTiZhA47wRpaue8NRp7P9xwOOO/lunxrDJBwcao=
 github.com/joshjowen/vdk v0.0.27/go.mod h1:JlgGyR2ld6+xOIHa7XAxJh+stSDBAkdNvIPkUIdIywk=
 github.com/json-iterator/go v1.1.12 h1:PV8peI4a0ysnczrg+LtxykD8LfKY9ML6u2jnxaEnrnM=
