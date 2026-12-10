@@ -49,11 +49,32 @@
                   <small  class="form-text text-muted">On persistent connection, the server get data from the camera continuously. On demand, the server get data from the camera only when you click play button </small>
                 </div>
                 <div class="form-group">
+                  <label>RTSP transport</label>
+                  <select class="form-control custom-select" name="transport">
+                    <option value="tcp">TCP (default)</option>
+                    <option value="udp">UDP</option>
+                    <option value="auto">Auto (try UDP, fall back to TCP)</option>
+                  </select>
+                  <small  class="form-text text-muted">How video is received from the camera. rtsps:// urls always use TCP</small>
+                </div>
+                <div class="form-group">
+                  <label>On demand timeout (seconds)</label>
+                  <input type="number" min="1" step="1" class="form-control" name="on-demand-timeout" placeholder="5">
+                  <small  class="form-text text-muted">Seconds an on demand stream keeps receiving from the camera after the last viewer leaves. Leave empty for the default (5)</small>
+                </div>
+                <div class="form-group">
                   <div class="custom-control custom-switch">
                     <input type="checkbox" class="custom-control-input" name="debug" id="debug-switch">
                     <label class="custom-control-label" for="debug-switch">Enable debug</label>
                   </div>
                   <small  class="form-text text-muted">Select this options if you want get more data about the stream </small>
+                </div>
+                <div class="form-group">
+                  <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" name="audio" id="audio-switch">
+                    <label class="custom-control-label" for="audio-switch">Enable audio</label>
+                  </div>
+                  <small  class="form-text text-muted">Pull audio from the camera (WebRTC supports G.711 PCMA/PCMU and Opus) </small>
                 </div>
               </form>
               </div>
@@ -85,6 +106,9 @@ function addStreamSubmit(){
         url:$(this).find('input[name="stream-url"]').val(),
         on_demand:Boolean(parseInt($(this).find('select[name="stream-ondemand"]').val())),
         debug:Boolean($(this).find('input[name="debug"]').prop('checked')),
+        audio:Boolean($(this).find('input[name="audio"]').prop('checked')),
+        transport:$(this).find('select[name="transport"]').val(),
+        on_demand_timeout:parseInt($(this).find('input[name="on-demand-timeout"]').val())||0,
     }
     if(params.channels[i].on_demand==null){
       params.channels[i].on_demand==true;

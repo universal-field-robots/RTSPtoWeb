@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/joshjowen/vdk/format/rtmp"
+	"github.com/universal-field-robots/vdk/format/rtmp"
 
-	"github.com/joshjowen/vdk/av"
-	"github.com/joshjowen/vdk/format/rtspv2"
+	"github.com/universal-field-robots/vdk/av"
+	"github.com/universal-field-robots/vdk/format/rtspv2"
 	"github.com/sirupsen/logrus"
 )
 
@@ -38,9 +38,9 @@ func StreamServerRunStreamDo(streamID string, channelID string) {
 			}).Infoln("Exit", err)
 			return
 		}
-		if opt.OnDemand && !Storage.ClientHas(streamID, channelID) {
+		if opt.OnDemand && Storage.ClientIdle(streamID, channelID, opt.OnDemandTimeoutDuration()) {
 			baseLogger.WithFields(logrus.Fields{
-				"call": "ClientHas",
+				"call": "ClientIdle",
 			}).Infoln("Stop stream no client")
 			return
 		}
@@ -67,16 +67,18 @@ func StreamServerRunStream(streamID string, channelID string, opt *ChannelST) (i
 		return StreamServerRunStreamRTMP(streamID, channelID, opt)
 	}
 	keyTest := time.NewTimer(20 * time.Second)
-	checkClients := time.NewTimer(20 * time.Second)
+	idleTimeout := opt.OnDemandTimeoutDuration()
+	checkClients := time.NewTimer(idleTimeout)
 	var start bool
 	var fps int
 	var preKeyTS = time.Duration(0)
 	var Seq []*av.Packet
-	RTSPClient, err := rtspv2.Dial(rtspv2.RTSPClientOptions{URL: opt.URL, InsecureSkipVerify: opt.InsecureSkipVerify, DisableAudio: !opt.Audio, DialTimeout: 3 * time.Second, ReadWriteTimeout: 5 * time.Second, Debug: opt.Debug, OutgoingProxy: true})
+	RTSPClient, err := rtspv2.Dial(rtspv2.RTSPClientOptions{URL: opt.URL, InsecureSkipVerify: opt.InsecureSkipVerify, DisableAudio: !opt.Audio, DialTimeout: 3 * time.Second, ReadWriteTimeout: 5 * time.Second, Debug: opt.Debug, OutgoingProxy: true, Transport: opt.Transport})
 	if err != nil {
 		return 0, err
 	}
 	Storage.StreamChannelStatus(streamID, channelID, ONLINE)
+	Storage.StreamChannelTouch(streamID, channelID)
 	defer func() {
 		RTSPClient.Close()
 		Storage.StreamChannelStatus(streamID, channelID, OFFLINE)
@@ -109,10 +111,10 @@ func StreamServerRunStream(streamID string, channelID string, opt *ChannelST) (i
 		select {
 		//Check stream have clients
 		case <-checkClients.C:
-			if opt.OnDemand && !Storage.ClientHas(streamID, channelID) {
+			if opt.OnDemand && Storage.ClientIdle(streamID, channelID, idleTimeout) {
 				return 1, ErrorStreamNoClients
 			}
-			checkClients.Reset(20 * time.Second)
+			checkClients.Reset(idleTimeout)
 		//Check stream send key
 		case <-keyTest.C:
 			return 0, ErrorStreamNoVideo
@@ -124,13 +126,16 @@ func StreamServerRunStream(streamID string, channelID string, opt *ChannelST) (i
 			case SignalStreamRestart:
 				return 0, ErrorStreamRestart
 			case SignalStreamClient:
-				return 1, ErrorStreamNoClients
+				// Last viewer left: check again once the idle timeout has passed,
+				// so a viewer joining (or a page reload) in the meantime keeps it.
+				resetTimer(checkClients, idleTimeout)
 			}
 		//Read rtsp signals
 		case signals := <-RTSPClient.Signals:
 			switch signals {
 			case rtspv2.SignalCodecUpdate:
 				Storage.StreamChannelCodecsUpdate(streamID, channelID, RTSPClient.CodecData, RTSPClient.SDPRaw)
+				Storage.StreamChannelTouch(streamID, channelID)
 				WaitCodec = false
 			case rtspv2.SignalStreamRTPStop:
 				return 0, ErrorStreamStopRTSPSignal
@@ -184,7 +189,8 @@ func StreamServerRunStream(streamID string, channelID string, opt *ChannelST) (i
 }
 func StreamServerRunStreamRTMP(streamID string, channelID string, opt *ChannelST) (int, error) {
 	keyTest := time.NewTimer(20 * time.Second)
-	checkClients := time.NewTimer(20 * time.Second)
+	idleTimeout := opt.OnDemandTimeoutDuration()
+	checkClients := time.NewTimer(idleTimeout)
 	OutgoingPacketQueue := make(chan *av.Packet, 1000)
 	Signals := make(chan int, 100)
 	var start bool
@@ -198,6 +204,7 @@ func StreamServerRunStreamRTMP(streamID string, channelID string, opt *ChannelST
 	}
 
 	Storage.StreamChannelStatus(streamID, channelID, ONLINE)
+	Storage.StreamChannelTouch(streamID, channelID)
 	defer func() {
 		conn.Close()
 		Storage.StreamChannelStatus(streamID, channelID, OFFLINE)
@@ -240,10 +247,10 @@ func StreamServerRunStreamRTMP(streamID string, channelID string, opt *ChannelST
 		select {
 		//Check stream have clients
 		case <-checkClients.C:
-			if opt.OnDemand && !Storage.ClientHas(streamID, channelID) {
+			if opt.OnDemand && Storage.ClientIdle(streamID, channelID, idleTimeout) {
 				return 1, ErrorStreamNoClients
 			}
-			checkClients.Reset(20 * time.Second)
+			checkClients.Reset(idleTimeout)
 		//Check stream send key
 		case <-keyTest.C:
 			return 0, ErrorStreamNoVideo
@@ -255,7 +262,9 @@ func StreamServerRunStreamRTMP(streamID string, channelID string, opt *ChannelST
 			case SignalStreamRestart:
 				return 0, ErrorStreamRestart
 			case SignalStreamClient:
-				return 1, ErrorStreamNoClients
+				// Last viewer left: check again once the idle timeout has passed,
+				// so a viewer joining (or a page reload) in the meantime keeps it.
+				resetTimer(checkClients, idleTimeout)
 			}
 		//Read rtsp signals
 		case <-Signals:
@@ -310,4 +319,17 @@ func StreamServerRunStreamRTMP(streamID string, channelID string, opt *ChannelST
 			}
 		}
 	}
+}
+
+// resetTimer resets t to fire after d, whether or not it has already fired.
+// Stop and drain first: before Go 1.23, Reset on an active timer could leave
+// a stale value in t.C.
+func resetTimer(t *time.Timer, d time.Duration) {
+	if !t.Stop() {
+		select {
+		case <-t.C:
+		default:
+		}
+	}
+	t.Reset(d)
 }

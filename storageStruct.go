@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/joshjowen/vdk/av"
+	"github.com/universal-field-robots/vdk/av"
 	"github.com/sirupsen/logrus"
 )
 
@@ -74,6 +74,9 @@ type ServerST struct {
 	Token              Token        `json:"token,omitempty" groups:"api,config"`
 	WebRTCPortMin      uint16       `json:"webrtc_port_min" groups:"api,config"`
 	WebRTCPortMax      uint16       `json:"webrtc_port_max" groups:"api,config"`
+
+	// Seconds without traffic from a WebRTC viewer before it is treated as gone; 0 = default (5)
+	WebRTCDisconnectTimeout int `json:"webrtc_disconnect_timeout,omitempty" groups:"api,config"`
 }
 
 // Token auth
@@ -92,10 +95,12 @@ type ChannelST struct {
 	Name               string `json:"name,omitempty" groups:"api,config"`
 	URL                string `json:"url,omitempty" groups:"api,config"`
 	OnDemand           bool   `json:"on_demand,omitempty" groups:"api,config"`
+	OnDemandTimeout    int    `json:"on_demand_timeout,omitempty" groups:"api,config"` // seconds an on-demand stream keeps running with no viewers; 0 = default (5)
 	Debug              bool   `json:"debug,omitempty" groups:"api,config"`
 	Status             int    `json:"status,omitempty" groups:"api"`
 	InsecureSkipVerify bool   `json:"insecure_skip_verify,omitempty" groups:"api,config"`
 	Audio              bool   `json:"audio,omitempty" groups:"api,config"`
+	Transport          string `json:"transport,omitempty" groups:"api,config"` // "tcp" (default), "udp" or "auto"
 	runLock            bool
 	codecs             []av.CodecData
 	sdp                []byte

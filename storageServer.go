@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"time"
 
 	"github.com/sirupsen/logrus"
 )
@@ -159,4 +160,15 @@ func (obj *StorageST) ServerWebRTCPortMax() uint16 {
 	obj.mutex.Lock()
 	defer obj.mutex.Unlock()
 	return obj.Server.WebRTCPortMax
+}
+
+// ServerWebRTCDisconnectTimeout read the WebRTC viewer disconnect timeout;
+// 0 means the WebRTC library default (5 seconds).
+func (obj *StorageST) ServerWebRTCDisconnectTimeout() time.Duration {
+	obj.mutex.Lock()
+	defer obj.mutex.Unlock()
+	if obj.Server.WebRTCDisconnectTimeout <= 0 {
+		return 0
+	}
+	return time.Duration(obj.Server.WebRTCDisconnectTimeout) * time.Second
 }

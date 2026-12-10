@@ -131,8 +131,14 @@ function goRequest(method, uuid, data) {
     url: path,
     type: type,
     dataType: 'json',
-    beforeSend: function(xhr) {
-      xhr.setRequestHeader("Authorization", "Basic " + btoa("demo:demo"));
+    // Use the credentials the browser already cached when you logged in to the
+    // UI. Don't force an Authorization header here: a hardcoded one (e.g.
+    // "demo:demo") overrides your real credentials, so when http_login/
+    // http_password differ the server returns 401, the browser re-prompts, and
+    // the retry forces the wrong header again — an endless login loop that
+    // never saves. Same-origin XHR attaches cached basic-auth automatically.
+    xhrFields: {
+      withCredentials: true
     },
     success: function(response) {
       goRequestHandle(method, response, uuid);
@@ -488,11 +494,32 @@ function chanellTemplate() {
               <small  class="form-text text-muted">On persistent connection, the server get data from the camera continuously. On demand, the server get data from the camera only when you click play button </small>
             </div>
             <div class="form-group">
+              <label>RTSP transport</label>
+              <select class="form-control custom-select" name="transport">
+                <option value="tcp">TCP (default)</option>
+                <option value="udp">UDP</option>
+                <option value="auto">Auto (try UDP, fall back to TCP)</option>
+              </select>
+              <small  class="form-text text-muted">How video is received from the camera. rtsps:// urls always use TCP</small>
+            </div>
+            <div class="form-group">
+              <label>On demand timeout (seconds)</label>
+              <input type="number" min="1" step="1" class="form-control" name="on-demand-timeout" placeholder="5">
+              <small  class="form-text text-muted">Seconds an on demand stream keeps receiving from the camera after the last viewer leaves. Leave empty for the default (5)</small>
+            </div>
+            <div class="form-group">
               <div class="custom-control custom-switch">
                 <input type="checkbox" class="custom-control-input" name="debug" id="substream-debug-switch-` + random + `" >
                 <label class="custom-control-label" for="substream-debug-switch-` + random + `">Enable debug</label>
               </div>
               <small  class="form-text text-muted">Select this options if you want get more data about the stream </small>
+            </div>
+            <div class="form-group">
+              <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" name="audio" id="substream-audio-switch-` + random + `" >
+                <label class="custom-control-label" for="substream-audio-switch-` + random + `">Enable audio</label>
+              </div>
+              <small  class="form-text text-muted">Pull audio from the camera (WebRTC supports G.711 PCMA/PCMU and Opus) </small>
             </div>
               </form>
           </div>

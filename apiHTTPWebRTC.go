@@ -3,7 +3,7 @@ package main
 import (
 	"time"
 
-	webrtc "github.com/joshjowen/vdk/format/webrtcv3"
+	webrtc "github.com/universal-field-robots/vdk/format/webrtcv3"
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
 )
@@ -43,11 +43,12 @@ func HTTPAPIServerStreamWebRTC(c *gin.Context) {
 	}
 
 	muxerWebRTC := webrtc.NewMuxer(webrtc.Options{
-		ICEServers:   Storage.ServerICEServers(),
-		ICEUsername:  Storage.ServerICEUsername(),
-		ICECredential: Storage.ServerICECredential(),
-		PortMin:      Storage.ServerWebRTCPortMin(),
-		PortMax:      Storage.ServerWebRTCPortMax(),
+		ICEServers:        Storage.ServerICEServers(),
+		ICEUsername:       Storage.ServerICEUsername(),
+		ICECredential:     Storage.ServerICECredential(),
+		PortMin:           Storage.ServerWebRTCPortMin(),
+		PortMax:           Storage.ServerWebRTCPortMax(),
+		DisconnectTimeout: Storage.ServerWebRTCDisconnectTimeout(),
 	})
 
 	answer, err := muxerWebRTC.WriteHeader(codecs, c.PostForm("data"))
