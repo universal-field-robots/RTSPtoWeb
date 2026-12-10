@@ -494,6 +494,15 @@ function chanellTemplate() {
               <small  class="form-text text-muted">On persistent connection, the server get data from the camera continuously. On demand, the server get data from the camera only when you click play button </small>
             </div>
             <div class="form-group">
+              <label>RTSP transport</label>
+              <select class="form-control custom-select" name="transport">
+                <option value="tcp">TCP (default)</option>
+                <option value="udp">UDP</option>
+                <option value="auto">Auto (try UDP, fall back to TCP)</option>
+              </select>
+              <small  class="form-text text-muted">How video is received from the camera. rtsps:// urls always use TCP</small>
+            </div>
+            <div class="form-group">
               <div class="custom-control custom-switch">
                 <input type="checkbox" class="custom-control-input" name="debug" id="substream-debug-switch-` + random + `" >
                 <label class="custom-control-label" for="substream-debug-switch-` + random + `">Enable debug</label>

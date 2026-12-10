@@ -52,6 +52,15 @@
                   <small  class="form-text text-muted">On persistent connection, the server get data from the camera continuously. On demand, the server get data from the camera only when you click play button </small>
                 </div>
                 <div class="form-group">
+                  <label>RTSP transport</label>
+                  <select class="form-control custom-select" name="transport">
+                    <option value="tcp">TCP (default)</option>
+                    <option value="udp" {{ if eq $mainChannel.Transport "udp" }}selected{{ end }}>UDP</option>
+                    <option value="auto" {{ if eq $mainChannel.Transport "auto" }}selected{{ end }}>Auto (try UDP, fall back to TCP)</option>
+                  </select>
+                  <small  class="form-text text-muted">How video is received from the camera. rtsps:// urls always use TCP</small>
+                </div>
+                <div class="form-group">
                   <div class="custom-control custom-switch">
                     <input type="checkbox" class="custom-control-input" name="debug" id="debug-switch" {{ if eq $mainChannel.Debug true}}
                       checked
@@ -108,6 +117,15 @@
                           <small  class="form-text text-muted">On persistent connection, the server get data from the camera continuously. On demand, the server get data from the camera only when you click play button </small>
                         </div>
                         <div class="form-group">
+                          <label>RTSP transport</label>
+                          <select class="form-control custom-select" name="transport">
+                            <option value="tcp">TCP (default)</option>
+                            <option value="udp" {{ if eq $value.Transport "udp" }}selected{{ end }}>UDP</option>
+                            <option value="auto" {{ if eq $value.Transport "auto" }}selected{{ end }}>Auto (try UDP, fall back to TCP)</option>
+                          </select>
+                          <small  class="form-text text-muted">How video is received from the camera. rtsps:// urls always use TCP</small>
+                        </div>
+                        <div class="form-group">
                           <div class="custom-control custom-switch">
                             <input type="checkbox" class="custom-control-input" name="debug" id="substream-debug-switch-{{$key}}" {{ if eq $value.Debug true}}
                               checked
@@ -160,6 +178,7 @@ function editStreamSubmit(){
         on_demand:Boolean(parseInt($(this).find('select[name="stream-ondemand"]').val())),
         debug:Boolean($(this).find('input[name="debug"]').prop('checked')),
         audio:Boolean($(this).find('input[name="audio"]').prop('checked')),
+        transport:$(this).find('select[name="transport"]').val(),
     }
     if(params.channels[i].on_demand==null){
       params.channels[i].on_demand==true;
