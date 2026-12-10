@@ -131,8 +131,14 @@ function goRequest(method, uuid, data) {
     url: path,
     type: type,
     dataType: 'json',
-    beforeSend: function(xhr) {
-      xhr.setRequestHeader("Authorization", "Basic " + btoa("demo:demo"));
+    // Use the credentials the browser already cached when you logged in to the
+    // UI. Don't force an Authorization header here: a hardcoded one (e.g.
+    // "demo:demo") overrides your real credentials, so when http_login/
+    // http_password differ the server returns 401, the browser re-prompts, and
+    // the retry forces the wrong header again — an endless login loop that
+    // never saves. Same-origin XHR attaches cached basic-auth automatically.
+    xhrFields: {
+      withCredentials: true
     },
     success: function(response) {
       goRequestHandle(method, response, uuid);
@@ -493,6 +499,13 @@ function chanellTemplate() {
                 <label class="custom-control-label" for="substream-debug-switch-` + random + `">Enable debug</label>
               </div>
               <small  class="form-text text-muted">Select this options if you want get more data about the stream </small>
+            </div>
+            <div class="form-group">
+              <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" name="audio" id="substream-audio-switch-` + random + `" >
+                <label class="custom-control-label" for="substream-audio-switch-` + random + `">Enable audio</label>
+              </div>
+              <small  class="form-text text-muted">Pull audio from the camera (WebRTC supports G.711 PCMA/PCMU and Opus) </small>
             </div>
               </form>
           </div>
