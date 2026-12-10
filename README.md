@@ -75,6 +75,7 @@ ice_username    - username to use for STUN/TURN
 ice_credential  - credential to use for STUN/TURN
 webrtc_port_min - minimum WebRTC port to use (UDP)
 webrtc_port_max - maximum WebRTC port to use (UDP)
+webrtc_disconnect_timeout - seconds without any traffic from a WebRTC viewer before it is treated as gone (default 5)
 
 https
 https_auto_tls
@@ -98,6 +99,7 @@ name            - stream name
 name            - channel name
 url             - channel rtsp url
 on_demand       - stream mode static (run any time) or ondemand (run only has viewers)
+on_demand_timeout - on demand only: seconds the stream keeps running after the last viewer leaves (default 5)
 debug           - enable debug output (RTSP client)
 audio           - enable audio
 transport       - RTSP transport: tcp (default), udp, or auto (try UDP, fall back to TCP). UDP is not used for rtsps:// urls
@@ -129,7 +131,16 @@ file.php need response json
 
 #### RTSP pull modes
 
-  * **on demand** (on_demand=true) - only pull video from the source when there's a viewer
+  * **on demand** (on_demand=true) - only pull video from the source when there's a viewer.
+    The stream stops (RTSP TEARDOWN) `on_demand_timeout` seconds after the last WebRTC, MSE
+    or RTSP viewer disconnects and no HLS or API request has been made, 5 by default. Set it
+    per channel, or for all channels in `channel_defaults`. HLS players must request the
+    playlist at least this often, so raise it if HLS segments are longer than the timeout.
+    A WebRTC viewer only counts as gone once it has sent nothing for `webrtc_disconnect_timeout`
+    seconds (server setting, 5 by default), so after a browser tab closes the stream stops after
+    roughly `webrtc_disconnect_timeout` + `on_demand_timeout`. While playing, browsers send
+    feedback several times a second, so 2 seconds is a reasonable lower limit; shorter values
+    risk dropping viewers on a lossy network.
   * **static** (on_demand=false) - pull video from the source constantly
 
 ### Example config.json

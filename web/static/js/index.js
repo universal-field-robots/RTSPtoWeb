@@ -503,6 +503,11 @@ function chanellTemplate() {
               <small  class="form-text text-muted">How video is received from the camera. rtsps:// urls always use TCP</small>
             </div>
             <div class="form-group">
+              <label>On demand timeout (seconds)</label>
+              <input type="number" min="1" step="1" class="form-control" name="on-demand-timeout" placeholder="5">
+              <small  class="form-text text-muted">Seconds an on demand stream keeps receiving from the camera after the last viewer leaves. Leave empty for the default (5)</small>
+            </div>
+            <div class="form-group">
               <div class="custom-control custom-switch">
                 <input type="checkbox" class="custom-control-input" name="debug" id="substream-debug-switch-` + random + `" >
                 <label class="custom-control-label" for="substream-debug-switch-` + random + `">Enable debug</label>
