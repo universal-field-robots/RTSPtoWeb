@@ -10,7 +10,7 @@ require (
 	github.com/imdario/mergo v0.3.16
 	github.com/liip/sheriff v0.12.0
 	github.com/sirupsen/logrus v1.9.3
-	github.com/universal-field-robots/vdk v0.0.0-20261210011618-aa1a8a040148
+	github.com/universal-field-robots/vdk v0.0.0-20261210050833-3d33a055e9ba
 )
 
 require (

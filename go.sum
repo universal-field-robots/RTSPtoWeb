@@ -152,10 +152,8 @@ github.com/twitchyliquid64/golang-asm v0.15.1 h1:SU5vSMR7hnwNxj24w34ZyCi/FmDZTkS
 github.com/twitchyliquid64/golang-asm v0.15.1/go.mod h1:a1lVb/DtPvCB8fslRZhAngC2+aY1QWCk3Cedj/Gdt08=
 github.com/ugorji/go/codec v1.2.12 h1:9LC83zGrHhuUA9l16C9AHXAqEV/2wBQ4nkvumAE65EE=
 github.com/ugorji/go/codec v1.2.12/go.mod h1:UNopzCgEMSXjBc6AOMqYvWC1ktqTAfzJZUZgYf6w6lg=
-github.com/universal-field-robots/vdk v0.0.0-20260617032618-10eee9c9625c h1:XXDRhQ0PZIcNLFs/TSTycHUDKVdQ/J58Gw6RoER5SWU=
-github.com/universal-field-robots/vdk v0.0.0-20260617032618-10eee9c9625c/go.mod h1:Lt1j/yeDhP0C+DxufMdVJufzvCA8VxPQAZ2GtbYEE9E=
-github.com/universal-field-robots/vdk v0.0.0-20261210011618-aa1a8a040148 h1:JpNhjTB9wufzQhQASXTb9lFyU0VRayycVOK6gp7vZCQ=
-github.com/universal-field-robots/vdk v0.0.0-20261210011618-aa1a8a040148/go.mod h1:Lt1j/yeDhP0C+DxufMdVJufzvCA8VxPQAZ2GtbYEE9E=
+github.com/universal-field-robots/vdk v0.0.0-20261210050833-3d33a055e9ba h1:/pe9cco90l7sjEsdlSdfrxu8AYXgu5XrCNgc8phZFEM=
+github.com/universal-field-robots/vdk v0.0.0-20261210050833-3d33a055e9ba/go.mod h1:Lt1j/yeDhP0C+DxufMdVJufzvCA8VxPQAZ2GtbYEE9E=
 github.com/yuin/goldmark v1.2.1/go.mod h1:3hX8gzYuyVAZsxl0MRgGTJEmQBFcNTphYh9decYSb74=
 github.com/yuin/goldmark v1.4.13/go.mod h1:6yULJ656Px+3vBD8DxQVa3kxgyrAnzto9xy5taEt/CY=
 golang.org/x/arch v0.0.0-20210923205945-b76863e36670/go.mod h1:5om86z9Hs0C8fWVUuoMHwpExlXzs5Tkyp9hOrfG7pp8=
